@@ -8,7 +8,7 @@ I hope that, if my future-self ever wants to revisit this experience, these docs
 
 # Contents of this page
 On this page, we have the following sections:
-- **Overview** : explains the pieces that make up the whole system and their relationships to each other (on every level from production, to monitoring, to postmortems, to deployment)
+- **Overview** : explains the pieces that make up the whole system and their relationships to each other (on every level, including production, monitoring, postmortems, and deployment)
 - **Commands** : useful reference for the command line when connected to an instance
 - **How tos** : useful for understanding manual deployment of the app
 - **Postmortems** : links to each page detailing a major incident
