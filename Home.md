@@ -1,18 +1,27 @@
 Welcome to the Blue Team Docs! 
 
-This wiki contains all of the notes & resources our team collected over the past few months, from maintaining **blue.fakeflickr.biz**. As of December 18th, 2021, the site is no longer up. However, these notes still serve as a reminder of what we learned and accomplished this semester, as a 4-person team of 1st-time site reliability engineers, responsible for maintaining and ensuring the reliability of a complex system. 
+This wiki contains all of the notes & resources our team collected over the past few months, from maintaining **blue.fakeflickr.biz**. 
+
+_As of December 18th, 2021, the site is no longer up._ However, these notes still serve as a reminder of what we learned and accomplished this semester, as a 4-person team of 1st-time site reliability engineers, responsible for maintaining and ensuring the reliability of a complex system. 
 
 I hope that, if my future-self ever wants to revisit this experience, these docs can provide an entry-point into understanding the system that served the fakeflickr app and how we built it, step by step.
 
+# Contents of this page
+On this page, we have the following sections:
+- **Overview** : explains the pieces that make up the whole system and their relationships to each other (on every level from production, to monitoring, to postmortems, to deployment)
+- **Commands** : useful reference for the command line when connected to an instance
+- **How tos** : useful for understanding manual deployment of the app
+- **Postmortems** : links to each page detailing a major incident
+- **Past milestones** : step-by-step processes for each milestone 
 
-# Graphic overview of system
+## Overview of system
 ![Diagram by Mikey Dickerson](https://github.com/ashlsun/blue-team-docs/blob/main/system%20diagram%20by%20mikey%20dickerson.png?raw=true)
 
 In this diagram created by Mikey Dickerson (instructor & author of the original fakeflickr app) you can see all the different pieces that make up the system. 
 
 At the most basic level (**production**), our system is composed of 3 AWS EC2 instances that respond to requests and serve the contents of the website. The application at the root of this website is fakeflickr, a Java photo-sharing webapp that depends on Apache Tomcat and pkeep (which handles image operations like resizing, watermarking, etc. and keeps a cache of images for future requests). These 3 machines are connected through a shared filesystem (AWS EFS) and photo database (AWS RDS). A load balancer sits in front of these machines and distributes requests among all 3 machines, to account for traffic. 
 
-One level up, we have **monitoring**, which we use New Relic for. We set up a rule to make sure that we get notified (through PagerDuty, our alerts/scheduling system) whenever New Relic detects abnormal metrics in the areas we call Golden Signals (unusually high response time, low throughput, high CPU usage, and error percentage). When this happens, one of our on-call team members can ssh into our machines, investigate the incident, and respond, or notify the rest of the team so that we can all figure it out together.
+One level up, we have **monitoring**. We use New Relic, which provides observability into our stack. We have policies in place that automatically notify us (through PagerDuty, our alerts/scheduling system) whenever New Relic detects abnormal metrics in the areas we call Golden Signals (unusually high response time, low throughput, high CPU usage, and error percentage). When this happens, one of our on-call team members can `ssh` into our machines, investigate the incident, and respond, or notify the rest of the team so that we can all figure it out together.
 
 After every major incident, our team compiles a **postmortem** which contains the timeline of the incident, an analysis of proximate and contributing causes, and next steps. In the case of recurring incidents and patterns, we file reports/bugs in the Github Issues tracker and look into fixing the root cause of the issue. 
 
