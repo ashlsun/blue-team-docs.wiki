@@ -1,3 +1,24 @@
+Welcome to the Blue Team Docs! 
+
+This wiki contains all of the notes & resources our team collected over the past few months, from maintaining **blue.fakeflickr.biz**. As of December 18th, 2021, the site is no longer up. However, these notes still serve as a reminder of what we learned and accomplished this semester, as a 4-person team of 1st-time site reliability engineers, responsible for maintaining and ensuring the reliability of a complex system. 
+
+I hope that, if my future-self ever wants to revisit this experience, these docs can provide an entry-point into understanding the system that served the fakeflickr app and how we built it, step by step.
+
+
+# Graphic overview of system
+![Diagram by Mikey Dickerson](https://github.com/ashlsun/blue-team-docs/blob/main/system%20diagram%20by%20mikey%20dickerson.png?raw=true)
+
+In this diagram created by Mikey Dickerson (instructor & author of the original fakeflickr app) you can see all the different pieces that make up the system. 
+
+At the most basic level (**production**), our system is composed of 3 AWS EC2 instances that respond to requests and serve the contents of the website. The application at the root of this website is fakeflickr, a Java photo-sharing webapp that depends on Apache Tomcat and pkeep (which handles image operations like resizing, watermarking, etc. and keeps a cache of images for future requests). These 3 machines are connected through a shared filesystem (AWS EFS) and photo database (AWS RDS). A load balancer sits in front of these machines and distributes requests among all 3 machines, to account for traffic. 
+
+One level up, we have **monitoring**, which we use New Relic for. We set up a rule to make sure that we get notified (through PagerDuty, our alerts/scheduling system) whenever New Relic detects abnormal metrics in the areas we call Golden Signals (unusually high response time, low throughput, high CPU usage, and error percentage). When this happens, one of our on-call team members can ssh into our machines, investigate the incident, and respond, or notify the rest of the team so that we can all figure it out together.
+
+After every major incident, our team compiles a **postmortem** which contains the timeline of the incident, an analysis of proximate and contributing causes, and next steps. In the case of recurring incidents and patterns, we file reports/bugs in the Github Issues tracker and look into fixing the root cause of the issue. 
+
+If we want to make changes to the application itself (**development**), our CI/CD pipeline is set up so that when we make edits to the code we want to test, changes to the app are first seen on a staging server, where we can see things in action without affecting production. Then, once we make a pull request to merge that into our production branch, and Github Actions will automatically build the app and deploy it on all 3 of our production machines.
+
+
 ## Helpful commands
 Commands that came up often while solving milestones, responding to incidents, etc. There is some overlap between this list and [basic linux commands for beginners](https://maker.pro/linux/tutorial/basic-linux-commands-for-beginners).
 ### troubleshooting
@@ -133,8 +154,8 @@ We then repeated this process to set up pkeep.service on the rest of the machine
 
 Lastly, we added the pkeep deployment steps to blue-stg.yml, inserted some sudo's to get around 'permission denied' errors, and then blue-stg workflow was complete!
 
-## setting up blue-prod 
-Replaced STAGING with prod1, prod2, prod3 containing the address of our 3 prod machines respectively. Repeated the same workflow steps for all 3.
+### setting up blue-prod 
+We took the blue-stg workflow as a template, and replaced STAGING with prod1, prod2, prod3 containing the address of our 3 prod machines respectively. Repeated the same workflow steps for all 3.
 
 
 
